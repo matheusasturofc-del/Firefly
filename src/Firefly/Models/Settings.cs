@@ -8,16 +8,20 @@ public sealed class Settings
     /// <summary>"pt" or "en".</summary>
     public string Language { get; set; } = "";
 
-    /// <summary>Visual theme key, see <see cref="Services.ThemeService"/>.</summary>
-    public string Theme { get; set; } = "soul";
+    /// <summary>"dark" or "light".</summary>
+    public string Appearance { get; set; } = "dark";
+
+    /// <summary>Accent colour key, see <see cref="Services.ThemeService"/>.</summary>
+    public string? Accent { get; set; }
+
+    /// <summary>Legacy (v1) theme key, only read to migrate to <see cref="Accent"/>.</summary>
+    public string? Theme { get; set; }
 
     /// <summary>Optional custom ModLinks.xml URL (e.g. a mirror).</summary>
     public string? CustomModLinksUrl { get; set; }
 
     /// <summary>Optional custom ApiLinks.xml URL.</summary>
     public string? CustomApiLinksUrl { get; set; }
-
-    public bool Animations { get; set; } = true;
 
     /// <summary>Install missing dependencies automatically.</summary>
     public bool AutoInstallDependencies { get; set; } = true;
@@ -39,5 +43,8 @@ public sealed class InstalledMod
 public sealed class InstalledState
 {
     public int? ApiVersion { get; set; }
+
+    /// <summary>True when the API was installed from a user-supplied zip (e.g. a test build).</summary>
+    public bool ApiCustom { get; set; }
     public Dictionary<string, InstalledMod> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }

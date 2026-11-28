@@ -7,7 +7,6 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Firefly/Themes/Icons.axaml" />
       </ResourceDictionary.MergedDictionaries>
-      <FontFamily x:Key="DisplayFont">avares://Firefly/Assets/Fonts#Cinzel</FontFamily>
       <FontFamily x:Key="BodyFont">fonts:Inter#Inter, $Default</FontFamily>
     </ResourceDictionary>
   </Application.Resources>

@@ -43,7 +43,7 @@ public class UiTests
         using var tmp = new TempDir();
         AppPaths.ConfigDir = Path.Combine(tmp.Path, "config");
         Directory.CreateDirectory(AppPaths.ConfigDir);
-        File.WriteAllText(AppPaths.SettingsFile, """{ "Language": "pt", "Theme": "soul", "Animations": false }""");
+        File.WriteAllText(AppPaths.SettingsFile, """{ "Language": "pt", "Appearance": "dark", "Accent": "soul" }""");
 
         // Fake game with a few installed mods (one outdated, one disabled).
         var managed = TestUtil.FakeGame(Path.Combine(tmp.Path, "Hollow Knight"));
@@ -65,8 +65,9 @@ public class UiTests
         Assert.Equal(5, vm.InstalledCount);
         Assert.Equal(1, vm.UpdatesCount);
         Assert.Equal(ApiStatus.Enabled, vm.ApiStatus);
+        Assert.False(vm.VersionMismatch);
 
-        var window = new MainWindow { DataContext = vm, Width = 1366, Height = 820 };
+        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 780 };
         vm.Dialogs = window;
         window.Show();
 
@@ -74,18 +75,19 @@ public class UiTests
         Shot(window, "01-mods-pt");
 
         vm.SearchText = "boss";
-        vm.SelectedTag = "Boss";
+        vm.SelectedCategory = vm.Categories.First(c => c.Key == "Boss");
         Shot(window, "02-search-boss");
         Assert.All(vm.VisibleMods, m => Assert.Contains("Boss", m.Tags));
 
         vm.SearchText = "";
-        vm.SelectedTag = "";
+        vm.SelectedCategory = vm.Categories[0];
         vm.ShowModsCommand.Execute("Installed");
         Assert.Equal(5, vm.VisibleMods.Count);
         Shot(window, "03-installed");
 
         vm.ShowModsCommand.Execute("Updates");
         Assert.Single(vm.VisibleMods);
+        Assert.True(vm.ShowUpdateAll);
 
         vm.ShowProfilesCommand.Execute(null);
         vm.NewProfileName = "Randomizer";
@@ -97,17 +99,22 @@ public class UiTests
         Shot(window, "05-settings");
 
         vm.SelectedLanguage = vm.Languages.First(l => l.Key == "en");
-        vm.SelectedTheme = vm.Themes.First(t => t.Key == "grimm");
+        vm.SelectedAppearance = vm.Appearances.First(a => a.Key == "light");
+        vm.SelectedAccent = vm.Accents.First(a => a.Key == "greenpath");
         vm.ShowModsCommand.Execute("All");
-        Assert.Equal("All mods", vm.PageTitle);
-        Shot(window, "06-mods-en-grimm");
-
-        vm.SelectedTheme = vm.Themes.First(t => t.Key == "greenpath");
+        Assert.Equal("Mods", vm.PageTitle);
         vm.SelectedMod = vm.AllMods.First(m => m.Name == "Satchel");
-        Shot(window, "07-mods-greenpath");
+        Shot(window, "06-mods-en-light");
 
-        vm.SelectedTheme = vm.Themes.First(t => t.Key == "soul");
-        _ = vm.ConfirmAsync("Modding API", Loc.T("ApiRequired"));
+        // A newer game build than the API supports shows a warning.
+        vm.GameVersion = "1.5.12459.0";
+        Assert.True(vm.VersionMismatch);
+        Shot(window, "07-version-warning");
+
+        vm.SelectedAppearance = vm.Appearances.First(a => a.Key == "dark");
+        vm.SelectedAccent = vm.Accents.First(a => a.Key == "soul");
+        vm.GameVersion = null;
+        _ = vm.ConfirmAsync(Loc.T("UninstallQ", "Custom Knight"), Loc.T("UninstallUserFiles"), Loc.T("Uninstall"), danger: true);
         Shot(window, "08-dialog");
         vm.Dialog!.AcceptCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
@@ -127,7 +134,7 @@ public class UiTests
         vm.LoadManifests(mods, null);
         Assert.True(vm.ShowSetup);
 
-        var window = new MainWindow { DataContext = vm, Width = 1366, Height = 820 };
+        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 780 };
         window.Show();
         Shot(window, "00-setup");
         window.Close();

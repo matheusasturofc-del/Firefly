@@ -77,7 +77,7 @@ public sealed class ModInstaller
     };
 
     public bool ApiOutdated(ApiManifest api) =>
-        ApiStatus != ApiStatus.NotInstalled && (State.ApiVersion is null || State.ApiVersion < api.Version);
+        ApiStatus != ApiStatus.NotInstalled && !State.ApiCustom && (State.ApiVersion is null || State.ApiVersion < api.Version);
 
     public async Task InstallApiAsync(ApiManifest api, IProgress<double>? progress = null, CancellationToken ct = default)
     {
@@ -88,25 +88,40 @@ public sealed class ModInstaller
         try
         {
             VerifyHash(tmp, link.Sha256, "Modding API");
-
-            if (ApiStatus == ApiStatus.Disabled)
-                ToggleApi(); // bring modded files back so ".v" keeps holding vanilla
-
-            var asm = Path.Combine(Managed, AssemblyName);
-            var vanilla = asm + ".v";
-            if (ApiStatus == ApiStatus.NotInstalled && File.Exists(asm) && !File.Exists(vanilla))
-                File.Copy(asm, vanilla);
-
-            await Task.Run(() => ExtractZip(tmp, Managed), ct);
-
-            Directory.CreateDirectory(ModsDir);
+            await Task.Run(() => PlaceApi(tmp), ct);
             State.ApiVersion = api.Version;
+            State.ApiCustom = false;
             SaveState();
         }
         finally
         {
             TryDelete(tmp);
         }
+    }
+
+    /// <summary>Installs a Modding API zip picked by the user (e.g. a community test build for a newer game version).</summary>
+    public void InstallApiFromFile(string zipPath)
+    {
+        if (!IsZip(zipPath))
+            throw new InvalidDataException("Not a .zip file");
+        PlaceApi(zipPath);
+        State.ApiVersion = null;
+        State.ApiCustom = true;
+        SaveState();
+    }
+
+    private void PlaceApi(string zipPath)
+    {
+        if (ApiStatus == ApiStatus.Disabled)
+            ToggleApi(); // bring modded files back so ".v" keeps holding vanilla
+
+        var asm = Path.Combine(Managed, AssemblyName);
+        var vanilla = asm + ".v";
+        if (ApiStatus == ApiStatus.NotInstalled && File.Exists(asm) && !File.Exists(vanilla))
+            File.Copy(asm, vanilla);
+
+        ExtractZip(zipPath, Managed);
+        Directory.CreateDirectory(ModsDir);
     }
 
     /// <summary>Swaps between the modded and the vanilla Assembly-CSharp.dll.</summary>
@@ -316,8 +331,15 @@ public sealed class ModInstaller
 
             var folder = SafeName(name);
             var target = Path.Combine(ModsDir, folder);
+            var disabled = Path.Combine(DisabledDir, folder);
             Directory.CreateDirectory(ModsDir);
-            DeleteDir(Path.Combine(DisabledDir, folder));
+
+            // Keep files the user added to the old folder (e.g. Custom Knight skins).
+            var previous = Directory.Exists(target) ? target : Directory.Exists(disabled) ? disabled : null;
+            if (previous is not null)
+                CarryOverUserFiles(previous, StagingDir);
+
+            DeleteDir(disabled);
             DeleteDir(target);
             Directory.Move(StagingDir, target);
         }
@@ -325,6 +347,38 @@ public sealed class ModInstaller
         {
             DeleteDir(StagingDir);
         }
+    }
+
+    private static readonly HashSet<string> CodeExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".dll", ".pdb", ".mdb", ".so", ".dylib",
+    };
+
+    /// <summary>
+    /// Copies files from the previous install that the new package doesn't contain, so updates
+    /// don't wipe user content. Old code files are dropped to avoid loading stale assemblies.
+    /// </summary>
+    internal static void CarryOverUserFiles(string previous, string staging)
+    {
+        foreach (var file in Directory.EnumerateFiles(previous, "*", SearchOption.AllDirectories))
+        {
+            if (CodeExtensions.Contains(Path.GetExtension(file))) continue;
+            var relative = Path.GetRelativePath(previous, file);
+            var dest = Path.Combine(staging, relative);
+            if (File.Exists(dest)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest);
+        }
+    }
+
+    /// <summary>True when the mod folder has files besides code (e.g. skins or configs).</summary>
+    public bool HasUserFiles(string name)
+    {
+        var folder = SafeName(name);
+        return new[] { Path.Combine(ModsDir, folder), Path.Combine(DisabledDir, folder) }
+            .Where(Directory.Exists)
+            .SelectMany(d => Directory.EnumerateFiles(d, "*", SearchOption.AllDirectories))
+            .Any(f => !CodeExtensions.Contains(Path.GetExtension(f)) && !f.EndsWith(".xml", StringComparison.OrdinalIgnoreCase));
     }
 
     private static string FileNameFromUrl(string url, string modName)

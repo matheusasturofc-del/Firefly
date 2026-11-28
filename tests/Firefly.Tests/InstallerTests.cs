@@ -113,6 +113,42 @@ public class InstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task Updating_keeps_user_files_like_skins_but_drops_old_code()
+    {
+        var v1 = Mod("Custom Knight", "1.0", TestUtil.Zip(("CustomKnight.dll", "v1"), ("Old.dll", "stale"), ("Skins/Default/Knight.png", "default-v1")), "CustomKnight.zip");
+        var inst = NewInstaller();
+        await inst.InstallSingleAsync(v1);
+
+        var dir = Path.Combine(inst.ModsDir, "Custom Knight");
+        Directory.CreateDirectory(Path.Combine(dir, "Skins", "MySkin"));
+        File.WriteAllText(Path.Combine(dir, "Skins", "MySkin", "Knight.png"), "mine");
+        Assert.True(inst.HasUserFiles("Custom Knight"));
+
+        var v2 = Mod("Custom Knight", "2.0", TestUtil.Zip(("CustomKnight.dll", "v2"), ("Skins/Default/Knight.png", "default-v2")), "CustomKnight2.zip");
+        await inst.InstallSingleAsync(v2);
+
+        Assert.Equal("v2", File.ReadAllText(Path.Combine(dir, "CustomKnight.dll")));
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(dir, "Skins", "MySkin", "Knight.png")));
+        Assert.Equal("default-v2", File.ReadAllText(Path.Combine(dir, "Skins", "Default", "Knight.png")));
+        Assert.False(File.Exists(Path.Combine(dir, "Old.dll")));
+    }
+
+    [Fact]
+    public void Installs_api_from_a_local_zip()
+    {
+        var zip = Path.Combine(_tmp.Path, "api-test.zip");
+        File.WriteAllBytes(zip, TestUtil.Zip(("Assembly-CSharp.dll", "test-build"), ("MMHOOK_Assembly-CSharp.dll", "x")));
+
+        var inst = NewInstaller();
+        inst.InstallApiFromFile(zip);
+
+        Assert.Equal(ApiStatus.Enabled, inst.ApiStatus);
+        Assert.True(inst.State.ApiCustom);
+        Assert.Equal("vanilla", File.ReadAllText(Asm + ".v"));
+        Assert.False(inst.ApiOutdated(Api())); // a custom build isn't "outdated" by the official list
+    }
+
+    [Fact]
     public async Task Enables_disables_and_uninstalls()
     {
         var mod = Mod("Toggle", "1.0", "x"u8.ToArray(), "Toggle.dll");

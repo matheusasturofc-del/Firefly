@@ -24,9 +24,11 @@ public partial class App : Application
     public static MainWindowViewModel CreateViewModel(HttpClient http)
     {
         var settings = new SettingsService();
-        Loc.Instance.Language = Loc.Normalize(settings.Current.Language);
-        ThemeService.Apply(settings.Current.Theme);
-        return new MainWindowViewModel(settings, new ModLinksService(http), new ProfileService(), http);
+        var s = settings.Current;
+        Loc.Instance.Language = Loc.Normalize(s.Language);
+        ThemeService.Apply(s.Appearance, ThemeService.MigrateAccent(s.Accent, s.Theme));
+        var backups = new SaveBackupService(GameInfo.SavesFolder, Path.Combine(AppPaths.ConfigDir, "backups"));
+        return new MainWindowViewModel(settings, new ModLinksService(http), new ProfileService(), backups, http);
     }
 
     public override void OnFrameworkInitializationCompleted()

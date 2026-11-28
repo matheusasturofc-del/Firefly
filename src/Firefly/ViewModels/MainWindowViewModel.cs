@@ -15,6 +15,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly SettingsService _settings;
     private readonly ModLinksService _links;
     private readonly ProfileService _profiles;
+    private readonly SaveBackupService _backups;
     private readonly HttpClient _http;
     private readonly SemaphoreSlim _opLock = new(1, 1);
 
@@ -22,18 +23,24 @@ public partial class MainWindowViewModel : ObservableObject
     private Dictionary<string, ModManifest> _lookup = new(StringComparer.OrdinalIgnoreCase);
     private ApiManifest? _api;
 
-    public MainWindowViewModel(SettingsService settings, ModLinksService links, ProfileService profiles, HttpClient http)
+    public MainWindowViewModel(SettingsService settings, ModLinksService links, ProfileService profiles,
+        SaveBackupService backups, HttpClient http)
     {
         _settings = settings;
         _links = links;
         _profiles = profiles;
+        _backups = backups;
         _http = http;
 
-        Themes = ThemeService.Palettes.Select(p => new ThemeOption(p)).ToList();
         Languages =
         [
-            new OptionItem("pt", () => "Português (Brasil)"),
+            new OptionItem("pt", () => "Português"),
             new OptionItem("en", () => "English"),
+        ];
+        Appearances =
+        [
+            new OptionItem("dark", () => Loc.T("Dark")),
+            new OptionItem("light", () => Loc.T("Light")),
         ];
         SortOptions =
         [
@@ -41,13 +48,21 @@ public partial class MainWindowViewModel : ObservableObject
             new OptionItem("author", () => Loc.T("SortAuthor")),
             new OptionItem("installed", () => Loc.T("SortInstalled")),
         ];
+        Accents = ThemeService.Accents.Select(a => new AccentOption(a)).ToList();
+
+        var s = settings.Current;
         _selectedSort = SortOptions[0];
-        _selectedTheme = Themes.First(t => t.Key == ThemeService.Get(settings.Current.Theme).Key);
-        _selectedLanguage = Languages.First(l => l.Key == Loc.Normalize(settings.Current.Language));
+        _selectedLanguage = Languages.First(l => l.Key == Loc.Normalize(s.Language));
+        _selectedAppearance = Appearances.FirstOrDefault(a => a.Key == s.Appearance) ?? Appearances[0];
+        _selectedAccent = Accents.First(a => a.Key == ThemeService.MigrateAccent(s.Accent, s.Theme));
+        _categories = [new CategoryOption("", 0)];
+        _selectedCategory = _categories[0];
         _statusText = Loc.T("Ready");
+        foreach (var a in Accents) a.Refresh(_selectedAppearance.Key == "light");
 
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         RebuildProfiles();
+        RebuildBackups();
     }
 
     public IPlatformDialogs? Dialogs { get; set; }
@@ -57,20 +72,24 @@ public partial class MainWindowViewModel : ObservableObject
     public List<ModItemViewModel> AllMods { get; } = [];
 
     [ObservableProperty] private IReadOnlyList<ModItemViewModel> _visibleMods = [];
-    [ObservableProperty] private IReadOnlyList<TagFilterViewModel> _tags = [];
+    [ObservableProperty] private IReadOnlyList<CategoryOption> _categories;
     public ObservableCollection<ProfileViewModel> Profiles { get; } = [];
-    public IReadOnlyList<ThemeOption> Themes { get; }
+    public ObservableCollection<BackupViewModel> Backups { get; } = [];
     public IReadOnlyList<OptionItem> Languages { get; }
+    public IReadOnlyList<OptionItem> Appearances { get; }
     public IReadOnlyList<OptionItem> SortOptions { get; }
+    public IReadOnlyList<AccentOption> Accents { get; }
 
     // ------------------------------------------------------------------ navigation & filters
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsModsPage), nameof(IsProfilesPage), nameof(IsSettingsPage))]
+    [NotifyPropertyChangedFor(nameof(IsModsPage), nameof(IsProfilesPage), nameof(IsSettingsPage),
+        nameof(IsAllFilter), nameof(IsInstalledFilter), nameof(IsUpdatesFilter))]
     private AppPage _currentPage = AppPage.Mods;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAllFilter), nameof(IsInstalledFilter), nameof(IsUpdatesFilter), nameof(PageTitle))]
+    [NotifyPropertyChangedFor(nameof(IsAllFilter), nameof(IsInstalledFilter), nameof(IsUpdatesFilter),
+        nameof(PageTitle), nameof(ShowUpdateAll))]
     private ModFilter _filter = ModFilter.All;
 
     public bool IsModsPage => CurrentPage == AppPage.Mods;
@@ -88,8 +107,9 @@ public partial class MainWindowViewModel : ObservableObject
     };
 
     [ObservableProperty] private string _searchText = "";
-    [ObservableProperty] private string _selectedTag = "";
+    [ObservableProperty] private CategoryOption _selectedCategory;
     [ObservableProperty] private OptionItem _selectedSort;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     private ModItemViewModel? _selectedMod;
@@ -99,18 +119,7 @@ public partial class MainWindowViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilter();
     partial void OnSelectedSortChanged(OptionItem value) => ApplyFilter();
     partial void OnFilterChanged(ModFilter value) => ApplyFilter();
-    partial void OnCurrentPageChanged(AppPage value)
-    {
-        OnPropertyChanged(nameof(IsAllFilter));
-        OnPropertyChanged(nameof(IsInstalledFilter));
-        OnPropertyChanged(nameof(IsUpdatesFilter));
-    }
-
-    partial void OnSelectedTagChanged(string value)
-    {
-        foreach (var t in Tags) t.IsSelected = t.Key == value;
-        ApplyFilter();
-    }
+    partial void OnSelectedCategoryChanged(CategoryOption value) => ApplyFilter();
 
     [RelayCommand]
     private void ShowMods(string? filter)
@@ -120,7 +129,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand] private void ShowProfiles() => CurrentPage = AppPage.Profiles;
-    [RelayCommand] private void ShowSettings() => CurrentPage = AppPage.Settings;
+
+    [RelayCommand]
+    private void ShowSettings()
+    {
+        RebuildBackups();
+        CurrentPage = AppPage.Settings;
+    }
 
     // ------------------------------------------------------------------ status
 
@@ -132,33 +147,59 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private DialogViewModel? _dialog;
 
     [ObservableProperty] private int _installedCount;
-    [ObservableProperty] private int _updatesCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpdates), nameof(ShowUpdateAll))]
+    private int _updatesCount;
+
     public bool HasUpdates => UpdatesCount > 0;
-    partial void OnUpdatesCountChanged(int value) => OnPropertyChanged(nameof(HasUpdates));
+    public bool ShowUpdateAll => HasUpdates && Filter == ModFilter.Updates;
 
     // ------------------------------------------------------------------ game / API
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasGame), nameof(NeedsSetup), nameof(GameFolderDisplay))]
+    [NotifyPropertyChangedFor(nameof(HasGame), nameof(NeedsSetup), nameof(ShowSetup), nameof(GameFolderDisplay))]
     private string? _managedPath;
 
     public bool HasGame => _installer is not null;
     public bool NeedsSetup => !HasGame;
 
-    [ObservableProperty] private bool _setupDismissed;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSetup))]
+    private bool _setupDismissed;
+
     public bool ShowSetup => NeedsSetup && !SetupDismissed && !IsLoadingList;
-    partial void OnSetupDismissedChanged(bool value) => OnPropertyChanged(nameof(ShowSetup));
 
     [RelayCommand] private void DismissSetup() => SetupDismissed = true;
+
     public string GameFolderDisplay => ManagedPath is null ? Loc.T("GameNotFound") : GamePathFinder.GameRoot(ManagedPath);
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GameVersionText), nameof(VersionMismatch), nameof(VersionMismatchText), nameof(VersionFixText))]
+    private string? _gameVersion;
+
+    partial void OnGameVersionChanged(string? value) => RaiseApi();
+
+    public string GameVersionText => GameVersion is null ? "" : Loc.T("GameVersion", GameVersion);
+    private string? ApiTargetVersion => GameInfo.ApiGameVersion(_api?.Links.GetValueOrDefault(AppPaths.CurrentPlatform)?.Url);
+
+    /// <summary>The installed game is a version the official Modding API doesn't support.</summary>
+    public bool VersionMismatch =>
+        GameVersion is not null && ApiTargetVersion is { } target && GameVersion != target
+        && !(_installer?.State.ApiCustom ?? false);
+
+    public string VersionMismatchText => VersionMismatch ? Loc.T("VersionMismatch", GameVersion!, ApiTargetVersion!) : "";
+    public string VersionFixText => VersionMismatch ? Loc.T("VersionMismatchFix", ApiTargetVersion!) : "";
+
     public ApiStatus ApiStatus => _installer?.ApiStatus ?? ApiStatus.NotInstalled;
-    public bool ApiIsEnabled => ApiStatus == ApiStatus.Enabled;
+    public bool ApiOk => ApiStatus == ApiStatus.Enabled && !VersionMismatch;
+    public bool ApiWarn => HasGame && !ApiOk;
     public bool ApiNeedsInstall => HasGame && (ApiStatus == ApiStatus.NotInstalled || (_api is not null && _installer!.ApiOutdated(_api)));
     public bool CanToggleApi => _installer?.CanToggleApi ?? false;
 
     public string ApiStatusText => ApiStatus switch
     {
+        ApiStatus.Enabled when _installer!.State.ApiCustom => Loc.T("ApiCustom"),
         ApiStatus.Enabled => Loc.T("ApiEnabled", _installer?.State.ApiVersion?.ToString() ?? "?"),
         ApiStatus.Disabled => Loc.T("ApiDisabled"),
         _ => Loc.T("ApiNotInstalled"),
@@ -169,27 +210,20 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void RaiseApi()
     {
-        OnPropertyChanged(nameof(ApiStatus));
-        OnPropertyChanged(nameof(ApiIsEnabled));
-        OnPropertyChanged(nameof(ApiNeedsInstall));
-        OnPropertyChanged(nameof(CanToggleApi));
-        OnPropertyChanged(nameof(ApiStatusText));
-        OnPropertyChanged(nameof(ApiActionText));
-        OnPropertyChanged(nameof(ToggleApiText));
+        foreach (var name in new[]
+                 {
+                     nameof(ApiStatus), nameof(ApiOk), nameof(ApiWarn), nameof(ApiNeedsInstall), nameof(CanToggleApi),
+                     nameof(ApiStatusText), nameof(ApiActionText), nameof(ToggleApiText), nameof(VersionMismatch),
+                     nameof(VersionMismatchText), nameof(VersionFixText), nameof(GameVersionText),
+                 })
+            OnPropertyChanged(name);
     }
 
     // ------------------------------------------------------------------ settings
 
-    [ObservableProperty] private ThemeOption _selectedTheme;
     [ObservableProperty] private OptionItem _selectedLanguage;
-
-    partial void OnSelectedThemeChanged(ThemeOption value)
-    {
-        ThemeService.Apply(value.Key);
-        _settings.Current.Theme = value.Key;
-        _settings.Save();
-        OnPropertyChanged(nameof(ParticleColor));
-    }
+    [ObservableProperty] private OptionItem _selectedAppearance;
+    [ObservableProperty] private AccentOption _selectedAccent;
 
     partial void OnSelectedLanguageChanged(OptionItem value)
     {
@@ -198,12 +232,17 @@ public partial class MainWindowViewModel : ObservableObject
         Loc.Instance.Language = value.Key;
     }
 
-    public Avalonia.Media.Color ParticleColor => SelectedTheme.Palette.Accent;
+    partial void OnSelectedAppearanceChanged(OptionItem value) => ApplyTheme();
+    partial void OnSelectedAccentChanged(AccentOption value) => ApplyTheme();
 
-    public bool Animations
+    private void ApplyTheme()
     {
-        get => _settings.Current.Animations;
-        set { _settings.Current.Animations = value; _settings.Save(); OnPropertyChanged(); }
+        _settings.Current.Appearance = SelectedAppearance.Key;
+        _settings.Current.Accent = SelectedAccent.Key;
+        _settings.Current.Theme = null;
+        _settings.Save();
+        ThemeService.Apply(SelectedAppearance.Key, SelectedAccent.Key);
+        foreach (var a in Accents) a.Refresh(SelectedAppearance.Key == "light");
     }
 
     public bool AutoInstallDependencies
@@ -227,10 +266,11 @@ public partial class MainWindowViewModel : ObservableObject
     private void OnLanguageChanged()
     {
         foreach (var m in AllMods) m.RefreshLanguage();
-        foreach (var t in Tags) t.RefreshLanguage();
+        foreach (var c in Categories) c.RefreshLanguage();
         foreach (var p in Profiles) p.RefreshLanguage();
-        foreach (var s in SortOptions) s.RefreshLanguage();
-        foreach (var t in Themes) t.RefreshLanguage();
+        foreach (var o in SortOptions.Concat(Appearances)) o.RefreshLanguage();
+        foreach (var a in Accents) a.Refresh(SelectedAppearance.Key == "light");
+        RebuildBackups();
         OnPropertyChanged(nameof(PageTitle));
         OnPropertyChanged(nameof(GameFolderDisplay));
         RaiseApi();
@@ -258,10 +298,8 @@ public partial class MainWindowViewModel : ObservableObject
         _installer = new ModInstaller(_http, managed);
         _settings.Current.ManagedPath = managed;
         _settings.Save();
+        GameVersion = GameInfo.ReadGameVersion(managed);
         ManagedPath = managed;
-        OnPropertyChanged(nameof(HasGame));
-        OnPropertyChanged(nameof(NeedsSetup));
-        OnPropertyChanged(nameof(ShowSetup));
         RefreshStates();
     }
 
@@ -286,6 +324,12 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    partial void OnIsLoadingListChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(ShowSetup));
+    }
+
     /// <summary>Feeds parsed manifests into the UI (also used by tests).</summary>
     internal void LoadManifests(IEnumerable<ModManifest> mods, ApiManifest? api)
     {
@@ -294,23 +338,23 @@ public partial class MainWindowViewModel : ObservableObject
         foreach (var m in mods) _lookup[m.Name] = m;
 
         var selected = SelectedMod?.Name;
+        var category = SelectedCategory.Key;
         AllMods.Clear();
         AllMods.AddRange(_lookup.Values.Select(m => new ModItemViewModel(this, m, m.Name)));
 
-        Tags = new[] { new TagFilterViewModel(this, "", AllMods.Count) }
+        Categories = new[] { new CategoryOption("", AllMods.Count) }
             .Concat(_lookup.Values.SelectMany(m => m.Tags)
                 .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
                 .OrderByDescending(g => g.Count())
-                .Select(g => new TagFilterViewModel(this, g.Key, g.Count())))
+                .Select(g => new CategoryOption(g.Key, g.Count())))
             .ToList();
-        foreach (var t in Tags) t.IsSelected = t.Key == SelectedTag;
+        SelectedCategory = Categories.FirstOrDefault(c => c.Key == category) ?? Categories[0];
 
         RefreshStates();
         SelectedMod = AllMods.FirstOrDefault(m => m.Name == selected);
     }
 
     internal bool IsModInstalled(string name) => _installer?.IsInstalled(name) ?? false;
-    internal bool IsKnownMod(string name) => _lookup.ContainsKey(name);
 
     /// <summary>Re-reads the game folder and updates every row.</summary>
     private void RefreshStates()
@@ -342,7 +386,7 @@ public partial class MainWindowViewModel : ObservableObject
                     item.InstalledVersion = "";
                     item.HasUpdate = false;
                 }
-                item.RefreshDependencies();
+                item.RefreshState();
             }
         }
 
@@ -361,8 +405,8 @@ public partial class MainWindowViewModel : ObservableObject
             ModFilter.Updates => q.Where(m => m.HasUpdate),
             _ => q,
         };
-        if (SelectedTag.Length > 0)
-            q = q.Where(m => m.Tags.Contains(SelectedTag, StringComparer.OrdinalIgnoreCase));
+        if (SelectedCategory.Key.Length > 0)
+            q = q.Where(m => m.Tags.Contains(SelectedCategory.Key, StringComparer.OrdinalIgnoreCase));
 
         var terms = SearchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (terms.Length > 0)
@@ -380,11 +424,6 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     public bool IsEmpty => VisibleMods.Count == 0 && !IsLoadingList;
-    partial void OnIsLoadingListChanged(bool value)
-    {
-        OnPropertyChanged(nameof(IsEmpty));
-        OnPropertyChanged(nameof(ShowSetup));
-    }
 
     // ------------------------------------------------------------------ operations
 
@@ -422,6 +461,13 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private IProgress<double> DownloadProgress(string name) => new Progress<double>(v =>
+    {
+        StatusText = Loc.T("Downloading", name);
+        ProgressIndeterminate = v < 0;
+        if (v >= 0) Progress = v * 100;
+    });
+
     private IProgress<(string Name, double Value)> ModProgress() => new Progress<(string Name, double Value)>(p =>
     {
         StatusText = Loc.T("Downloading", p.Name);
@@ -429,43 +475,43 @@ public partial class MainWindowViewModel : ObservableObject
         if (p.Value >= 0) Progress = p.Value * 100;
     });
 
-    private IProgress<double> SimpleProgress(string name) => new Progress<double>(v =>
+    /// <summary>Backs up saves once before the game is modded for the first time.</summary>
+    private void BackupBeforeFirstApiInstall(ModInstaller inst)
     {
-        StatusText = Loc.T("Downloading", name);
-        ProgressIndeterminate = v < 0;
-        if (v >= 0) Progress = v * 100;
-    });
-
-    /// <summary>Offers to install the Modding API when it's missing. Returns false if the user declined.</summary>
-    private async Task<bool> EnsureApiAsync(ModInstaller installer)
-    {
-        if (installer.ApiStatus != ApiStatus.NotInstalled || _api is null)
-            return true;
-        if (!await ConfirmAsync(Loc.T("ModdingApi"), Loc.T("ApiRequired")))
-            return true; // still allow installing the mod itself
-        await installer.InstallApiAsync(_api, SimpleProgress("Modding API"));
-        return true;
+        if (inst.ApiStatus != ApiStatus.NotInstalled || !_backups.HasSaves) return;
+        try { _backups.Create(); } catch { /* best effort */ }
+        RebuildBackups();
     }
 
     internal Task InstallModAsync(ModItemViewModel item) => RunAsync(Loc.T("Downloading", item.DisplayName), async inst =>
     {
         if (item.Manifest is null) return;
-        await EnsureApiAsync(inst);
+
+        if (inst.ApiStatus == ApiStatus.NotInstalled && _api is not null
+            && await ConfirmAsync(Loc.T("ModdingApi"), Loc.T("ApiRequired")))
+        {
+            BackupBeforeFirstApiInstall(inst);
+            await inst.InstallApiAsync(_api, DownloadProgress("Modding API"));
+        }
+
         var report = await inst.InstallAsync(item.Manifest, _lookup, AutoInstallDependencies, ModProgress());
         StatusText = report.MissingDependencies.Count > 0
             ? Loc.T("MissingDeps", string.Join(", ", report.MissingDependencies))
             : Loc.T("InstalledMsg", item.DisplayName);
     });
 
-    internal Task UpdateModAsync(ModItemViewModel item) => InstallModAsync(item);
-
     internal async Task UninstallModAsync(ModItemViewModel item)
     {
         if (_installer is null) return;
+
+        var details = new List<string>();
         var dependents = _installer.InstalledDependents(item.Name, _lookup);
-        if (dependents.Count > 0 &&
-            !await ConfirmAsync(Loc.T("Uninstall"), Loc.T("DependentsWarn", item.DisplayName, string.Join(", ", dependents))))
-            return;
+        if (dependents.Count > 0) details.Add(Loc.T("DependentsWarn", string.Join(", ", dependents)));
+        if (_installer.HasUserFiles(item.Name)) details.Add(Loc.T("UninstallUserFiles"));
+
+        var ok = await ConfirmAsync(Loc.T("UninstallQ", item.DisplayName), string.Join("\n\n", details),
+            Loc.T("Uninstall"), danger: true);
+        if (!ok) return;
 
         await RunAsync(Loc.T("Uninstall"), inst =>
         {
@@ -479,26 +525,22 @@ public partial class MainWindowViewModel : ObservableObject
     {
         inst.SetEnabled(item.Name, enabled);
         if (enabled && item.Manifest is not null)
-            await EnableDependenciesAsync(inst, item.Manifest);
-        StatusText = $"{item.DisplayName}: {(enabled ? Loc.T("Enabled") : Loc.T("Disabled"))}";
-    });
-
-    private async Task EnableDependenciesAsync(ModInstaller inst, ModManifest mod)
-    {
-        var missing = new List<string>();
-        foreach (var dep in ModInstaller.ResolveInstallOrder(mod, _lookup, missing).Where(d => d != mod))
         {
-            if (!inst.IsInstalled(dep.Name))
+            foreach (var dep in ModInstaller.ResolveInstallOrder(item.Manifest, _lookup).Where(d => d != item.Manifest))
             {
-                if (AutoInstallDependencies)
-                    await inst.InstallSingleAsync(dep, SimpleProgress(dep.DisplayName));
-            }
-            else if (!inst.IsEnabled(dep.Name))
-            {
-                inst.SetEnabled(dep.Name, true);
+                if (!inst.IsInstalled(dep.Name))
+                {
+                    if (AutoInstallDependencies)
+                        await inst.InstallSingleAsync(dep, DownloadProgress(dep.DisplayName));
+                }
+                else if (!inst.IsEnabled(dep.Name))
+                {
+                    inst.SetEnabled(dep.Name, true);
+                }
             }
         }
-    }
+        StatusText = Loc.T(enabled ? "EnabledMsg" : "DisabledMsg", item.DisplayName);
+    });
 
     [RelayCommand]
     private Task UpdateAll() => RunAsync(Loc.T("UpdateAll"), async inst =>
@@ -528,15 +570,31 @@ public partial class MainWindowViewModel : ObservableObject
     private Task InstallApi() => RunAsync(Loc.T("InstallApi"), async inst =>
     {
         if (_api is null) return;
-        await inst.InstallApiAsync(_api, SimpleProgress("Modding API"));
+        BackupBeforeFirstApiInstall(inst);
+        await inst.InstallApiAsync(_api, DownloadProgress("Modding API"));
         StatusText = Loc.T("ApiInstalledMsg", _api.Version);
     });
+
+    [RelayCommand]
+    private async Task InstallApiFromFile()
+    {
+        if (Dialogs is null || _installer is null) return;
+        var file = await Dialogs.PickFileAsync(Loc.T("InstallApiFromFile"), "Modding API (.zip)", "*.zip");
+        if (file is null) return;
+        await RunAsync(Loc.T("InstallApi"), inst =>
+        {
+            BackupBeforeFirstApiInstall(inst);
+            inst.InstallApiFromFile(file);
+            StatusText = Loc.T("ApiCustomInstalled");
+            return Task.CompletedTask;
+        });
+    }
 
     [RelayCommand]
     private Task ToggleApi() => RunAsync(Loc.T("ModdingApi"), inst =>
     {
         inst.ToggleApi();
-        StatusText = Loc.T("ModdingApi") + ": " + (inst.ApiStatus == ApiStatus.Enabled ? Loc.T("Enabled") : Loc.T("Disabled"));
+        StatusText = Loc.T(inst.ApiStatus == ApiStatus.Enabled ? "ApiOnMsg" : "ApiOffMsg");
         return Task.CompletedTask;
     });
 
@@ -612,13 +670,69 @@ public partial class MainWindowViewModel : ObservableObject
 
         var known = names.Where(_lookup.ContainsKey).ToList();
         var unknown = names.Except(known, StringComparer.OrdinalIgnoreCase).ToList();
-        if (known.Count > 0 && await ConfirmAsync(Loc.T("Install"), Loc.T("LinkInstall", string.Join(", ", known))))
+        if (known.Count > 0 && await ConfirmAsync(Loc.T("LinkInstall", string.Join(", ", known)), "", Loc.T("Install")))
         {
             foreach (var name in known)
                 await InstallModAsync(AllMods.First(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
         }
         if (unknown.Count > 0)
             StatusText = Loc.T("UnknownMods", string.Join(", ", unknown));
+    }
+
+    // ------------------------------------------------------------------ saves
+
+    public string SavesFolder => _backups.SavesFolder;
+    public bool HasSaves => _backups.HasSaves;
+    public bool HasBackups => Backups.Count > 0;
+
+    private void RebuildBackups()
+    {
+        Backups.Clear();
+        foreach (var b in _backups.List().Take(10))
+            Backups.Add(new BackupViewModel(this, b));
+        OnPropertyChanged(nameof(HasBackups));
+        OnPropertyChanged(nameof(HasSaves));
+    }
+
+    [RelayCommand]
+    private void BackupSaves()
+    {
+        try
+        {
+            _backups.Create();
+            StatusText = Loc.T("BackupDone");
+        }
+        catch (DirectoryNotFoundException)
+        {
+            StatusText = Loc.T("NoSaves");
+        }
+        catch (Exception e)
+        {
+            StatusText = Loc.T("Error", e.Message);
+        }
+        RebuildBackups();
+    }
+
+    [RelayCommand]
+    private void OpenBackups()
+    {
+        Directory.CreateDirectory(_backups.BackupsFolder);
+        OpenUrl(_backups.BackupsFolder);
+    }
+
+    internal async Task RestoreBackupAsync(BackupViewModel vm)
+    {
+        if (!await ConfirmAsync(Loc.T("Restore"), Loc.T("RestoreQ", vm.DateText), Loc.T("Restore"))) return;
+        try
+        {
+            _backups.Restore(vm.Backup);
+            StatusText = Loc.T("RestoreDone");
+        }
+        catch (Exception e)
+        {
+            StatusText = Loc.T("Error", e.Message);
+        }
+        RebuildBackups();
     }
 
     // ------------------------------------------------------------------ profiles
@@ -656,7 +770,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach (var name in wanted.Where(n => !inst.IsInstalled(n)))
         {
             if (_lookup.TryGetValue(name, out var m))
-                await inst.InstallSingleAsync(m, SimpleProgress(m.DisplayName));
+                await inst.InstallSingleAsync(m, DownloadProgress(m.DisplayName));
             else
                 unknown.Add(name);
         }
@@ -676,7 +790,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     internal async Task DeleteProfileAsync(ProfileViewModel vm)
     {
-        if (!await ConfirmAsync(Loc.T("Delete"), Loc.T("DeleteProfileQ", vm.Name))) return;
+        if (!await ConfirmAsync(Loc.T("DeleteProfileQ", vm.Name), "", Loc.T("Delete"), danger: true)) return;
         _profiles.Delete(vm.Profile);
         RebuildProfiles();
     }
@@ -701,9 +815,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     // ------------------------------------------------------------------ dialogs
 
-    public async Task<bool> ConfirmAsync(string title, string message)
+    public async Task<bool> ConfirmAsync(string title, string message, string? confirmText = null, bool danger = false)
     {
-        var dialog = new DialogViewModel { Title = title, Message = message };
+        var dialog = new DialogViewModel
+        {
+            Title = title,
+            Message = message,
+            ConfirmText = confirmText ?? Loc.T("Confirm"),
+            Danger = danger,
+        };
         Dialog = dialog;
         try { return await dialog.Result; }
         finally { if (Dialog == dialog) Dialog = null; }

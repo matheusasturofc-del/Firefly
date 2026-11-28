@@ -3,150 +3,83 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Firefly.ViewModels"
-        xmlns:c="using:Firefly.Controls"
         xmlns:l="using:Firefly.Localization"
-        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="Firefly.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="Firefly — Hollow Knight Mod Hub"
+        Title="Firefly"
         Icon="avares://Firefly/Assets/icon.png"
-        Width="1280" Height="800" MinWidth="1000" MinHeight="640"
+        Width="1200" Height="760" MinWidth="940" MinHeight="600"
         WindowStartupLocation="CenterScreen">
 
-  <Window.Resources>
-    <!-- Emblem reused in sidebar, setup screen and details -->
-    <ControlTemplate x:Key="Emblem">
-      <Viewbox Stretch="Uniform">
-        <Canvas Width="100" Height="100">
-          <Ellipse Canvas.Left="4" Canvas.Top="4" Width="92" Height="92"
-                   Stroke="{DynamicResource LineStrongBrush}" StrokeThickness="1.2" StrokeDashArray="2,3" />
-          <Path Data="{StaticResource FireflyLines}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.4" StrokeLineCap="Round" />
-          <!-- lantern glow -->
-          <Ellipse Canvas.Left="14" Canvas.Top="44" Width="72" Height="72" Opacity="0.7">
-            <Ellipse.Fill>
-              <RadialGradientBrush>
-                <GradientStop Offset="0" Color="{DynamicResource AccentColor}" />
-                <GradientStop Offset="1" Color="Transparent" />
-              </RadialGradientBrush>
-            </Ellipse.Fill>
-          </Ellipse>
-          <Path Data="{StaticResource FireflyBody}" Fill="{DynamicResource BgBrush}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.6" />
-          <Path Data="{StaticResource FireflyLantern}" Fill="{DynamicResource AccentBrush}" />
-          <Path Data="M50,27 L50,68" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" />
-          <Path Data="M36,34 C44,38 56,38 64,34" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" />
-          <Path Data="{StaticResource FireflyHead}" Fill="{DynamicResource AccentBrush}" />
-          <Path Data="{StaticResource FireflyHorn}" Fill="{DynamicResource AccentBrush}" />
-        </Canvas>
-      </Viewbox>
-    </ControlTemplate>
-  </Window.Resources>
-
   <Panel>
-    <!-- ===== Background: radial glow + vignette + soul particles ===== -->
-    <Border Background="{DynamicResource BackgroundGradient}" />
-    <Border>
-      <Border.Background>
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#00000000" />
-          <GradientStop Offset="1" Color="#99000000" />
-        </LinearGradientBrush>
-      </Border.Background>
-    </Border>
-    <c:SoulParticles Color="{Binding ParticleColor}" IsAnimated="{Binding Animations}" />
+    <Grid ColumnDefinitions="216,*">
 
-    <Grid ColumnDefinitions="264,*">
-
-      <!-- ===================== Sidebar ===================== -->
-      <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
-              BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
-        <DockPanel Margin="18,22,18,18">
+      <!-- Sidebar -->
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="12,16,12,12">
           <StackPanel DockPanel.Dock="Top" Spacing="14">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <TemplatedControl Template="{StaticResource Emblem}" Width="46" Height="46" />
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Classes="brand" Text="FIREFLY" />
-                <TextBlock Classes="muted small" Text="{l:Tr Tagline}" />
-              </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,0,0">
+              <Image Source="avares://Firefly/Assets/icon.png" Width="22" Height="22" />
+              <TextBlock Text="Firefly" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
 
-            <Path Classes="ornament" />
+            <ComboBox Classes="bare" SelectedIndex="0" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="Hollow Knight" />
+              <ComboBoxItem IsEnabled="False" Content="{l:Tr SilksongSoon}" />
+            </ComboBox>
 
-            <TextBlock Classes="h3" Text="{l:Tr Game}" />
-            <Grid ColumnDefinitions="1.35*,6,*">
-              <Border Classes="game active">
-                <StackPanel>
-                  <TextBlock Classes="display" FontWeight="Bold" FontSize="11.5" Text="Hollow Knight" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted small" Text="{Binding InstalledCount, StringFormat='{}{0} mods'}" />
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="2" Classes="game locked" ToolTip.Tip="{l:Tr ComingSoon}">
-                <StackPanel>
-                  <TextBlock Classes="display" FontWeight="Bold" FontSize="11.5" Text="Silksong" />
-                  <TextBlock Classes="muted small" Text="{l:Tr ComingSoon}" />
-                </StackPanel>
-              </Border>
-            </Grid>
-
-            <StackPanel Spacing="2" Margin="0,6,0,0">
+            <StackPanel Spacing="1">
               <Button Classes="nav" Classes.active="{Binding IsAllFilter}" Command="{Binding ShowModsCommand}" CommandParameter="All">
                 <DockPanel>
-                  <PathIcon Data="{StaticResource IconMods}" Margin="0,0,12,0" />
-                  <TextBlock Text="{l:Tr AllMods}" />
+                  <PathIcon Data="{StaticResource IconMods}" Margin="0,0,10,0" />
+                  <TextBlock Text="{l:Tr AllMods}" Foreground="{Binding $parent[Button].Foreground}" />
                 </DockPanel>
               </Button>
               <Button Classes="nav" Classes.active="{Binding IsInstalledFilter}" Command="{Binding ShowModsCommand}" CommandParameter="Installed">
                 <DockPanel>
-                  <PathIcon Data="{StaticResource IconInstalled}" Margin="0,0,12,0" />
-                  <Border DockPanel.Dock="Right" Classes="badge off">
-                    <TextBlock Text="{Binding InstalledCount}" />
-                  </Border>
-                  <TextBlock Text="{l:Tr Installed}" />
+                  <PathIcon Data="{StaticResource IconInstalled}" Margin="0,0,10,0" />
+                  <TextBlock DockPanel.Dock="Right" Classes="muted small" Text="{Binding InstalledCount}" />
+                  <TextBlock Text="{l:Tr Installed}" Foreground="{Binding $parent[Button].Foreground}" />
                 </DockPanel>
               </Button>
               <Button Classes="nav" Classes.active="{Binding IsUpdatesFilter}" Command="{Binding ShowModsCommand}" CommandParameter="Updates">
                 <DockPanel>
-                  <PathIcon Data="{StaticResource IconUpdate}" Margin="0,0,12,0" />
-                  <Border DockPanel.Dock="Right" Classes="badge warn" IsVisible="{Binding HasUpdates}">
-                    <TextBlock Text="{Binding UpdatesCount}" />
-                  </Border>
-                  <TextBlock Text="{l:Tr Updates}" />
+                  <PathIcon Data="{StaticResource IconUpdate}" Margin="0,0,10,0" />
+                  <TextBlock DockPanel.Dock="Right" Classes="small accent" FontWeight="SemiBold" IsVisible="{Binding HasUpdates}" Text="{Binding UpdatesCount}" />
+                  <TextBlock Text="{l:Tr Updates}" Foreground="{Binding $parent[Button].Foreground}" />
                 </DockPanel>
               </Button>
               <Button Classes="nav" Classes.active="{Binding IsProfilesPage}" Command="{Binding ShowProfilesCommand}">
                 <DockPanel>
-                  <PathIcon Data="{StaticResource IconProfiles}" Margin="0,0,12,0" />
-                  <TextBlock Text="{l:Tr Profiles}" />
+                  <PathIcon Data="{StaticResource IconProfiles}" Margin="0,0,10,0" />
+                  <TextBlock Text="{l:Tr Profiles}" Foreground="{Binding $parent[Button].Foreground}" />
                 </DockPanel>
               </Button>
               <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Command="{Binding ShowSettingsCommand}">
                 <DockPanel>
-                  <PathIcon Data="{StaticResource IconSettings}" Margin="0,0,12,0" />
-                  <TextBlock Text="{l:Tr Settings}" />
+                  <PathIcon Data="{StaticResource IconSettings}" Margin="0,0,10,0" />
+                  <TextBlock Text="{l:Tr Settings}" Foreground="{Binding $parent[Button].Foreground}" />
                 </DockPanel>
               </Button>
             </StackPanel>
           </StackPanel>
 
-          <!-- API card + play -->
-          <StackPanel DockPanel.Dock="Bottom" Spacing="10" VerticalAlignment="Bottom">
-            <Border Classes="panel" Padding="12" Background="{DynamicResource PanelAltBrush}">
-              <StackPanel Spacing="8">
-                <DockPanel>
-                  <PathIcon Data="{StaticResource IconSoul}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" />
-                  <TextBlock Classes="h3" Text="{l:Tr ModdingApi}" VerticalAlignment="Center" />
-                </DockPanel>
-                <TextBlock Classes="muted small" Text="{Binding ApiStatusText}" TextWrapping="Wrap" />
-                <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        IsVisible="{Binding ApiNeedsInstall}" Command="{Binding InstallApiCommand}" Content="{Binding ApiActionText}" />
-                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                        IsVisible="{Binding CanToggleApi}" Command="{Binding ToggleApiCommand}" Content="{Binding ToggleApiText}" />
-              </StackPanel>
-            </Border>
-            <Button Classes="primary" Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+          <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+            <StackPanel Spacing="6" Margin="6,0" IsVisible="{Binding HasGame}">
+              <DockPanel>
+                <Ellipse Classes="dot" Classes.ok="{Binding ApiOk}" Classes.warn="{Binding ApiWarn}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock DockPanel.Dock="Right" Classes="muted small" Text="{Binding ApiStatusText}" />
+                <TextBlock Classes="small" Text="{l:Tr ModdingApi}" />
+              </DockPanel>
+              <Button Classes="link" FontSize="12" IsVisible="{Binding ApiNeedsInstall}" Command="{Binding InstallApiCommand}" Content="{Binding ApiActionText}" />
+              <Button Classes="link" FontSize="12" IsVisible="{Binding CanToggleApi}" Command="{Binding ToggleApiCommand}" Content="{Binding ToggleApiText}" />
+            </StackPanel>
+            <Button Classes="primary" Height="38" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     IsEnabled="{Binding HasGame}" Command="{Binding LaunchGameCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <PathIcon Data="{StaticResource IconPlay}" />
-                <TextBlock Classes="display" FontWeight="Bold" FontSize="15" LetterSpacing="3" Foreground="{DynamicResource OnAccentBrush}" Text="{l:Tr LaunchGame}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconPlay}" Width="12" Height="12" Foreground="{DynamicResource OnAccentBrush}" />
+                <TextBlock Text="{l:Tr LaunchGame}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -155,50 +88,58 @@
         </DockPanel>
       </Border>
 
-      <!-- ===================== Content ===================== -->
+      <!-- Content -->
       <Grid Grid.Column="1" RowDefinitions="*,Auto">
 
-        <!-- ========== Mods page ========== -->
-        <Grid IsVisible="{Binding IsModsPage}" ColumnDefinitions="*,380" RowDefinitions="Auto,Auto,Auto,*" Margin="28,22,24,0">
-          <!-- header -->
-          <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,14">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-              <Button Classes="warn" IsVisible="{Binding HasUpdates}" Command="{Binding UpdateAllCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <PathIcon Data="{StaticResource IconUpdate}" />
-                  <TextBlock Text="{l:Tr UpdateAll}" Foreground="{Binding $parent[Button].Foreground}" />
-                </StackPanel>
+        <!-- Mods -->
+        <Grid IsVisible="{Binding IsModsPage}" ColumnDefinitions="*,340" RowDefinitions="Auto,Auto,Auto,*">
+          <DockPanel Grid.ColumnSpan="2" Margin="24,18,24,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <Button Classes="primary" IsVisible="{Binding ShowUpdateAll}" Command="{Binding UpdateAllCommand}" Content="{l:Tr UpdateAll}" Margin="0,0,6,0" />
+              <Button IsVisible="{Binding IsInstalledFilter}" Command="{Binding SetAllEnabledCommand}" CommandParameter="true" Content="{l:Tr EnableAll}" Margin="0,0,4,0" />
+              <Button IsVisible="{Binding IsInstalledFilter}" Command="{Binding SetAllEnabledCommand}" CommandParameter="false" Content="{l:Tr DisableAll}" Margin="0,0,6,0" />
+              <Button Classes="icon" Command="{Binding InstallFromFileCommand}" IsEnabled="{Binding HasGame}" ToolTip.Tip="{l:Tr InstallFromFile}">
+                <PathIcon Data="{StaticResource IconFile}" />
               </Button>
-              <Button IsVisible="{Binding IsInstalledFilter}" Command="{Binding SetAllEnabledCommand}" CommandParameter="true" Content="{l:Tr EnableAll}" />
-              <Button IsVisible="{Binding IsInstalledFilter}" Command="{Binding SetAllEnabledCommand}" CommandParameter="false" Content="{l:Tr DisableAll}" />
-              <Button Command="{Binding InstallFromFileCommand}" IsEnabled="{Binding HasGame}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <PathIcon Data="{StaticResource IconFile}" />
-                  <TextBlock Text="{l:Tr InstallFromFile}" />
-                </StackPanel>
-              </Button>
-              <Button Command="{Binding OpenModsFolderCommand}" IsEnabled="{Binding HasGame}" ToolTip.Tip="{l:Tr OpenModsFolder}">
+              <Button Classes="icon" Command="{Binding OpenModsFolderCommand}" IsEnabled="{Binding HasGame}" ToolTip.Tip="{l:Tr OpenModsFolder}">
                 <PathIcon Data="{StaticResource IconFolder}" />
               </Button>
-              <Button Command="{Binding LoadModLinksCommand}" ToolTip.Tip="{l:Tr Refresh}">
+              <Button Classes="icon" Command="{Binding LoadModLinksCommand}" ToolTip.Tip="{l:Tr Refresh}">
                 <PathIcon Data="{StaticResource IconRefresh}" />
               </Button>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="14">
-              <TextBlock Classes="h1" Text="{Binding PageTitle}" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,6,0,0"
-                         Text="{Binding VisibleMods.Count, StringFormat='({0})'}" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Classes="title" Text="{Binding PageTitle}" VerticalAlignment="Center" />
+              <TextBlock Classes="muted" Text="{Binding VisibleMods.Count}" VerticalAlignment="Center" Margin="0,3,0,0" />
             </StackPanel>
           </DockPanel>
 
-          <!-- search + sort -->
-          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <!-- Version warning -->
+          <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="notice" Margin="24,0,24,12" IsVisible="{Binding VersionMismatch}">
+            <DockPanel>
+              <PathIcon DockPanel.Dock="Left" Data="{StaticResource IconWarn}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Top" Margin="0,1,10,0" />
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding VersionMismatchText}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted small" Text="{Binding VersionFixText}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="24,0,12,10">
             <TextBox Text="{Binding SearchText}" Watermark="{l:Tr SearchPlaceholder}">
               <TextBox.InnerLeftContent>
-                <PathIcon Data="{StaticResource IconSearch}" Margin="12,0,2,0" Foreground="{DynamicResource MutedBrush}" />
+                <PathIcon Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource MutedBrush}" />
               </TextBox.InnerLeftContent>
             </TextBox>
-            <ComboBox Grid.Column="1" Margin="10,0,0,0" MinWidth="170" VerticalAlignment="Stretch"
+            <ComboBox Grid.Column="1" Margin="8,0,0,0" MinWidth="170" VerticalAlignment="Stretch"
+                      ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CategoryOption">
+                  <TextBlock Text="{Binding Display}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <ComboBox Grid.Column="2" Margin="8,0,0,0" MinWidth="130" VerticalAlignment="Stretch"
                       ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:OptionItem">
@@ -208,191 +149,92 @@
             </ComboBox>
           </Grid>
 
-          <!-- tag chips -->
-          <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,12">
-            <ItemsControl ItemsSource="{Binding Tags}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" Margin="0,0,0,6" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:TagFilterViewModel">
-                  <Button Classes="tag" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="{Binding Display}" Foreground="{Binding $parent[Button].Foreground}" />
-                      <TextBlock Text="{Binding Count}" Opacity="0.6" Foreground="{Binding $parent[Button].Foreground}" />
-                    </StackPanel>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
-
-          <!-- list -->
           <Panel Grid.Row="3">
-            <ListBox Classes="mods" ItemsSource="{Binding VisibleMods}" SelectedItem="{Binding SelectedMod}" Padding="0,0,10,0">
+            <ListBox Classes="mods" ItemsSource="{Binding VisibleMods}" SelectedItem="{Binding SelectedMod}" Padding="16,0,8,8">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ModItemViewModel">
-                  <Border Classes="card" Padding="14,12">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                      <Panel Width="40" Height="40" VerticalAlignment="Top" Margin="0,2,14,0">
-                        <Border Classes="diamond" Width="27" Height="27" />
-                        <TextBlock Classes="display" FontWeight="Bold" FontSize="14" Text="{Binding Initial}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
-                      </Panel>
-                      <StackPanel Grid.Column="1" Spacing="3">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Classes="modname" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
-                          <TextBlock Classes="muted small" Text="{Binding LatestVersion}" VerticalAlignment="Center" />
-                          <Border Classes="badge" Classes.warn="{Binding HasUpdate}" Classes.off="{Binding !IsEnabled}" IsVisible="{Binding IsInstalled}">
-                            <TextBlock Text="{Binding StatusLine}" />
-                          </Border>
-                          <Border Classes="badge off" IsVisible="{Binding IsLocal}">
-                            <TextBlock Text="{l:Tr LocalMod}" />
-                          </Border>
-                        </StackPanel>
-                        <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Classes="muted small" Opacity="0.8" Text="{Binding AuthorsLine}" TextTrimming="CharacterEllipsis" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="10,9">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxWidth="380" />
+                        <TextBlock Classes="small" Classes.muted="{Binding !HasUpdate}" Classes.warn="{Binding HasUpdate}"
+                                   IsVisible="{Binding HasBadge}" Text="{Binding Badge}" VerticalAlignment="Center" />
                       </StackPanel>
-                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <ToggleSwitch IsVisible="{Binding IsInstalled}" IsChecked="{Binding IsEnabled, Mode=OneWay}"
-                                      Command="{Binding ToggleEnabledCommand}" ToolTip.Tip="{l:Tr Enabled}" />
-                        <Button Classes="primary" IsVisible="{Binding CanInstall}" Command="{Binding InstallCommand}">
-                          <StackPanel Orientation="Horizontal" Spacing="6">
-                            <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" />
-                            <TextBlock Text="{l:Tr Install}" Foreground="{DynamicResource OnAccentBrush}" />
-                          </StackPanel>
-                        </Button>
-                        <Button Classes="warn" IsVisible="{Binding HasUpdate}" Command="{Binding UpdateCommand}" Content="{l:Tr Update}" />
-                      </StackPanel>
-                    </Grid>
-                  </Border>
+                      <TextBlock Classes="muted small" Text="{Binding Description}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <Button IsVisible="{Binding HasUpdate}" Command="{Binding UpdateCommand}" Content="{l:Tr Update}" />
+                      <Button IsVisible="{Binding CanInstall}" Command="{Binding InstallCommand}" Content="{l:Tr Install}" />
+                      <ToggleSwitch IsVisible="{Binding IsInstalled}" IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                    Command="{Binding ToggleEnabledCommand}" />
+                    </StackPanel>
+                  </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
 
-            <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-              <Path Classes="ornament" Width="200" />
-              <TextBlock Classes="muted" Text="{l:Tr NoModsFound}" HorizontalAlignment="Center" />
-            </StackPanel>
-            <ProgressBar IsVisible="{Binding IsLoadingList}" IsIndeterminate="True" VerticalAlignment="Top" />
+            <TextBlock Classes="muted" IsVisible="{Binding IsEmpty}" Text="{l:Tr NoModsFound}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ProgressBar IsVisible="{Binding IsLoadingList}" IsIndeterminate="True" VerticalAlignment="Top" Margin="24,0,12,0" />
           </Panel>
 
-          <!-- details -->
-          <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" Classes="panel" Margin="18,0,0,16">
+          <!-- Details -->
+          <Border Grid.Column="1" Grid.Row="2" Grid.RowSpan="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0" Margin="0,0,0,0">
             <Panel>
-              <StackPanel IsVisible="{Binding !HasSelection}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14">
-                <TemplatedControl Template="{StaticResource Emblem}" Width="90" Height="90" Opacity="0.5" />
-                <TextBlock Classes="muted" Text="{l:Tr SelectModHint}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="240" />
-              </StackPanel>
+              <TextBlock Classes="muted" IsVisible="{Binding !HasSelection}" Text="{l:Tr SelectModHint}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
               <ContentControl Content="{Binding SelectedMod}" IsVisible="{Binding HasSelection}">
                 <ContentControl.ContentTemplate>
                   <DataTemplate x:DataType="vm:ModItemViewModel">
                     <ScrollViewer>
-                      <StackPanel Margin="22" Spacing="14">
-                        <Panel Width="64" Height="64" HorizontalAlignment="Center">
-                          <Border Classes="diamond" Width="44" Height="44" />
-                          <TextBlock Classes="display" FontWeight="Bold" FontSize="22" Text="{Binding Initial}"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
-                        </Panel>
+                      <StackPanel Margin="20,2,20,20" Spacing="16">
                         <StackPanel Spacing="4">
-                          <TextBlock Classes="h2" Text="{Binding DisplayName}" TextWrapping="Wrap" TextAlignment="Center" />
-                          <TextBlock Classes="muted small" Text="{Binding AuthorsLine}" TextWrapping="Wrap" TextAlignment="Center" />
+                          <TextBlock Classes="heading" FontSize="17" Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                          <TextBlock Classes="muted small" IsVisible="{Binding HasAuthors}" Text="{Binding AuthorsLine}" TextWrapping="Wrap" />
+                          <TextBlock Classes="muted small" Text="{Binding VersionLine}" TextWrapping="Wrap" />
                         </StackPanel>
-                        <Path Classes="ornament" />
-
-                        <Grid ColumnDefinitions="*,*">
-                          <StackPanel>
-                            <TextBlock Classes="muted small" Text="{l:Tr Latest}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding LatestVersion}" />
-                          </StackPanel>
-                          <StackPanel Grid.Column="1">
-                            <TextBlock Classes="muted small" Text="{l:Tr InstalledVersion}" />
-                            <TextBlock FontWeight="SemiBold" Text="{Binding InstalledVersionText}" />
-                          </StackPanel>
-                        </Grid>
-
-                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" LineHeight="20" />
 
                         <WrapPanel>
-                          <Button Classes="primary" Margin="0,0,8,8" IsVisible="{Binding CanInstall}" Command="{Binding InstallCommand}" Content="{l:Tr Install}" />
-                          <Button Classes="warn" Margin="0,0,8,8" IsVisible="{Binding HasUpdate}" Command="{Binding UpdateCommand}" Content="{l:Tr Update}" />
-                          <Button Margin="0,0,8,8" IsVisible="{Binding IsInstalled}" Command="{Binding ToggleEnabledCommand}">
+                          <Button Classes="primary" Margin="0,0,6,6" IsVisible="{Binding CanInstall}" Command="{Binding InstallCommand}" Content="{l:Tr Install}" />
+                          <Button Classes="primary" Margin="0,0,6,6" IsVisible="{Binding HasUpdate}" Command="{Binding UpdateCommand}" Content="{l:Tr Update}" />
+                          <Button Margin="0,0,6,6" IsVisible="{Binding IsInstalled}" Command="{Binding ToggleEnabledCommand}">
                             <Panel>
                               <TextBlock IsVisible="{Binding IsEnabled}" Text="{l:Tr Disable}" />
                               <TextBlock IsVisible="{Binding !IsEnabled}" Text="{l:Tr Enable}" />
                             </Panel>
                           </Button>
-                          <Button Classes="danger" Margin="0,0,8,8" IsVisible="{Binding IsInstalled}" Command="{Binding UninstallCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" />
-                              <TextBlock Text="{l:Tr Uninstall}" Foreground="{DynamicResource DangerBrush}" />
-                            </StackPanel>
-                          </Button>
+                          <Button Classes="danger" Margin="0,0,6,6" IsVisible="{Binding IsInstalled}" Command="{Binding UninstallCommand}" Content="{l:Tr Uninstall}" />
                         </WrapPanel>
 
-                        <StackPanel Spacing="8" IsVisible="{Binding HasDependencies}">
-                          <TextBlock Classes="h3" Text="{l:Tr Dependencies}" />
+                        <TextBlock IsVisible="{Binding HasDescription}" Text="{Binding Description}" TextWrapping="Wrap" LineHeight="20" />
+
+                        <StackPanel Spacing="6" IsVisible="{Binding HasDependencies}">
+                          <TextBlock Classes="label" Text="{l:Tr Dependencies}" />
                           <ItemsControl ItemsSource="{Binding DependencyInfos}">
-                            <ItemsControl.ItemsPanel>
-                              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:DependencyInfo">
-                                <Border Classes="chip">
-                                  <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <PathIcon Data="{StaticResource IconInstalled}" Width="11" Height="11"
-                                              Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding IsInstalled}" />
-                                    <TextBlock Text="{Binding Name}" />
-                                  </StackPanel>
-                                </Border>
+                                <DockPanel Margin="0,2">
+                                  <TextBlock DockPanel.Dock="Right" Classes="muted small" Text="{Binding StateText}" />
+                                  <TextBlock Text="{Binding Name}" />
+                                </DockPanel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
                         </StackPanel>
 
-                        <StackPanel Spacing="8" IsVisible="{Binding HasIntegrations}">
-                          <TextBlock Classes="h3" Text="{l:Tr Integrations}" />
-                          <ItemsControl ItemsSource="{Binding Integrations}">
-                            <ItemsControl.ItemsPanel>
-                              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="x:String">
-                                <Border Classes="chip"><TextBlock Text="{Binding}" /></Border>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
+                        <StackPanel Spacing="6" IsVisible="{Binding HasIntegrations}">
+                          <TextBlock Classes="label" Text="{l:Tr Integrations}" />
+                          <TextBlock Text="{Binding IntegrationsText}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <StackPanel Spacing="8" IsVisible="{Binding Tags.Count}">
-                          <TextBlock Classes="h3" Text="{l:Tr Tags}" />
-                          <ItemsControl ItemsSource="{Binding Tags}">
-                            <ItemsControl.ItemsPanel>
-                              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="x:String">
-                                <Border Classes="chip"><TextBlock Text="{Binding}" Foreground="{DynamicResource AccentBrush}" /></Border>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
+                        <StackPanel Spacing="6" IsVisible="{Binding HasTags}">
+                          <TextBlock Classes="label" Text="{l:Tr Tags}" />
+                          <TextBlock Text="{Binding TagsText}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <StackPanel Spacing="2">
-                          <Button Classes="link" IsVisible="{Binding HasRepository}" Command="{Binding OpenRepositoryCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                              <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" />
-                              <TextBlock Text="{l:Tr Repository}" Foreground="{Binding $parent[Button].Foreground}" />
-                            </StackPanel>
-                          </Button>
-                          <Button Classes="link" IsVisible="{Binding HasIssues}" Command="{Binding OpenIssuesCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                              <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" />
-                              <TextBlock Text="{l:Tr Issues}" Foreground="{Binding $parent[Button].Foreground}" />
-                            </StackPanel>
-                          </Button>
+                        <StackPanel Spacing="6">
+                          <Button Classes="link" HorizontalAlignment="Left" IsVisible="{Binding HasRepository}" Command="{Binding OpenRepositoryCommand}" Content="{l:Tr Repository}" />
+                          <Button Classes="link" HorizontalAlignment="Left" IsVisible="{Binding HasIssues}" Command="{Binding OpenIssuesCommand}" Content="{l:Tr Issues}" />
                         </StackPanel>
                       </StackPanel>
                     </ScrollViewer>
@@ -403,178 +245,203 @@
           </Border>
         </Grid>
 
-        <!-- ========== Profiles page ========== -->
+        <!-- Profiles -->
         <ScrollViewer IsVisible="{Binding IsProfilesPage}">
-          <StackPanel Margin="28,22,28,24" Spacing="16" MaxWidth="960" HorizontalAlignment="Stretch">
-            <TextBlock Classes="h1" Text="{l:Tr Profiles}" />
+          <StackPanel Margin="24,18,24,24" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Classes="title" Text="{l:Tr Profiles}" />
             <TextBlock Classes="muted" Text="{l:Tr ProfilesText}" TextWrapping="Wrap" />
-            <Grid ColumnDefinitions="*,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto,Auto" Width="560" HorizontalAlignment="Left">
               <TextBox Text="{Binding NewProfileName}" Watermark="{l:Tr ProfileName}" />
-              <Button Grid.Column="1" Classes="primary" Margin="10,0,0,0" Command="{Binding SaveProfileCommand}"
+              <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Command="{Binding SaveProfileCommand}"
                       IsEnabled="{Binding HasGame}" Content="{l:Tr NewProfile}" />
-              <Button Grid.Column="2" Margin="10,0,0,0" Command="{Binding ImportProfileCommand}" Content="{l:Tr Import}" />
+              <Button Grid.Column="2" Margin="8,0,0,0" Command="{Binding ImportProfileCommand}" Content="{l:Tr Import}" />
             </Grid>
-            <Path Classes="ornament" />
-            <TextBlock Classes="muted" IsVisible="{Binding !HasProfiles}" Text="{l:Tr NoProfiles}" />
+            <TextBlock Classes="muted" IsVisible="{Binding !HasProfiles}" Text="{l:Tr NoProfiles}" Margin="0,8,0,0" />
             <ItemsControl ItemsSource="{Binding Profiles}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ProfileViewModel">
-                  <Border Classes="card" Padding="16,14" Margin="0,0,0,10">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                          <TextBlock Classes="modname" FontSize="17" Text="{Binding Name}" />
-                          <Border Classes="badge"><TextBlock Text="{Binding ModsLine}" /></Border>
+                  <StackPanel>
+                    <Border Classes="separator" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,12">
+                      <StackPanel Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                          <TextBlock Classes="muted small" Text="{Binding ModsLine}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Classes="muted small" Text="{Binding Preview}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted small" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
-                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <Button Classes="primary" Command="{Binding ApplyCommand}" Content="{l:Tr Apply}" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Command="{Binding ApplyCommand}" Content="{l:Tr Apply}" />
                         <Button Command="{Binding ExportCommand}" Content="{l:Tr Export}" />
                         <Button Classes="danger" Command="{Binding DeleteCommand}" Content="{l:Tr Delete}" />
                       </StackPanel>
                     </Grid>
-                  </Border>
+                  </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ========== Settings page ========== -->
+        <!-- Settings -->
         <ScrollViewer IsVisible="{Binding IsSettingsPage}">
-          <StackPanel Margin="28,22,28,24" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Classes="h1" Text="{l:Tr Settings}" />
+          <StackPanel Margin="24,18,24,32" Spacing="22" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Classes="title" Text="{l:Tr Settings}" />
 
-            <Border Classes="panel" Padding="18">
-              <StackPanel Spacing="10">
-                <TextBlock Classes="h3" Text="{l:Tr GameFolder}" />
-                <TextBlock Text="{Binding GameFolderDisplay}" TextWrapping="Wrap" />
-                <WrapPanel>
-                  <Button Margin="0,0,8,0" Command="{Binding ChooseGameFolderCommand}" Content="{l:Tr ChooseFolder}" />
-                  <Button Margin="0,0,8,0" Command="{Binding AutoDetectGameCommand}" Content="{l:Tr AutoDetect}" />
-                  <Button Command="{Binding OpenModsFolderCommand}" IsEnabled="{Binding HasGame}" Content="{l:Tr OpenModsFolder}" />
-                </WrapPanel>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{l:Tr GameFolder}" />
+              <TextBlock Classes="muted" Text="{Binding GameFolderDisplay}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted small" Text="{Binding GameVersionText}" IsVisible="{Binding GameVersion, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <WrapPanel Margin="0,4,0,0">
+                <Button Margin="0,0,6,0" Command="{Binding ChooseGameFolderCommand}" Content="{l:Tr ChooseFolder}" />
+                <Button Margin="0,0,6,0" Command="{Binding AutoDetectGameCommand}" Content="{l:Tr AutoDetect}" />
+                <Button Command="{Binding OpenModsFolderCommand}" IsEnabled="{Binding HasGame}" Content="{l:Tr OpenModsFolder}" />
+              </WrapPanel>
+            </StackPanel>
+
+            <Border Classes="separator" />
+
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{l:Tr ModdingApi}" />
+              <TextBlock Classes="muted" Text="{Binding ApiStatusText}" />
+              <WrapPanel Margin="0,4,0,0">
+                <Button Classes="primary" Margin="0,0,6,0" IsVisible="{Binding ApiNeedsInstall}" Command="{Binding InstallApiCommand}" Content="{Binding ApiActionText}" />
+                <Button Margin="0,0,6,0" IsVisible="{Binding CanToggleApi}" Command="{Binding ToggleApiCommand}" Content="{Binding ToggleApiText}" />
+              </WrapPanel>
+            </StackPanel>
+
+            <Border Classes="separator" />
+
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{l:Tr Saves}" />
+              <TextBlock Classes="muted" Text="{l:Tr SavesText}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted small" Text="{Binding SavesFolder}" TextWrapping="Wrap" />
+              <WrapPanel Margin="0,4,0,0">
+                <Button Margin="0,0,6,0" IsEnabled="{Binding HasSaves}" Command="{Binding BackupSavesCommand}" Content="{l:Tr BackupNow}" />
+                <Button Command="{Binding OpenBackupsCommand}" Content="{l:Tr OpenBackups}" />
+              </WrapPanel>
+              <TextBlock Classes="muted small" IsVisible="{Binding !HasSaves}" Text="{l:Tr NoSaves}" />
+              <TextBlock Classes="muted small" IsVisible="{Binding !HasBackups}" Text="{l:Tr NoBackups}" />
+              <ItemsControl ItemsSource="{Binding Backups}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:BackupViewModel">
+                    <DockPanel Margin="0,4">
+                      <Button DockPanel.Dock="Right" Command="{Binding RestoreCommand}" Content="{l:Tr Restore}" />
+                      <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DateText}" />
+                        <TextBlock Classes="muted small" Text="{Binding FilesText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Border Classes="separator" />
+
+            <StackPanel Spacing="10">
+              <TextBlock Classes="heading" Text="{l:Tr Appearance}" />
+              <ComboBox Width="200" ItemsSource="{Binding Appearances}" SelectedItem="{Binding SelectedAppearance}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OptionItem">
+                    <TextBlock Text="{Binding Display}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Classes="label" Text="{l:Tr Accent}" Margin="0,4,0,0" />
+              <ListBox Classes="accents" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AccentOption">
+                    <Border Classes="ring" ToolTip.Tip="{Binding Display}">
+                      <Ellipse Width="18" Height="18" Fill="{Binding Swatch}" />
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <TextBlock Classes="label" Text="{l:Tr Language}" Margin="0,4,0,0" />
+              <ComboBox Width="200" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OptionItem">
+                    <TextBlock Text="{Binding Display}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <DockPanel Margin="0,6,0,0">
+                <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding AutoInstallDependencies}" />
+                <TextBlock Text="{l:Tr AutoDeps}" VerticalAlignment="Center" />
+              </DockPanel>
+            </StackPanel>
+
+            <Border Classes="separator" />
+
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{l:Tr Advanced}" />
+              <TextBlock Classes="label" Text="{l:Tr CustomModLinks}" />
+              <TextBox Text="{Binding CustomModLinksUrl, UpdateSourceTrigger=LostFocus}" Watermark="https://…/ModLinks.xml" />
+              <TextBlock Classes="label" Text="{l:Tr CustomApiLinks}" Margin="0,4,0,0" />
+              <TextBox Text="{Binding CustomApiLinksUrl, UpdateSourceTrigger=LostFocus}" Watermark="https://…/ApiLinks.xml" />
+              <StackPanel Spacing="4" Margin="0,8,0,0">
+                <Button HorizontalAlignment="Left" IsEnabled="{Binding HasGame}" Command="{Binding InstallApiFromFileCommand}" Content="{l:Tr InstallApiFromFile}" />
+                <TextBlock Classes="muted small" Text="{l:Tr InstallApiFromFileHint}" TextWrapping="Wrap" />
               </StackPanel>
-            </Border>
+              <Button HorizontalAlignment="Left" Margin="0,4,0,0" Command="{Binding RegisterLinksCommand}" Content="{l:Tr RegisterLinks}" />
+            </StackPanel>
 
-            <Border Classes="panel" Padding="18">
-              <StackPanel Spacing="10">
-                <TextBlock Classes="h3" Text="{l:Tr ModdingApi}" />
-                <TextBlock Text="{Binding ApiStatusText}" />
-                <WrapPanel>
-                  <Button Classes="primary" Margin="0,0,8,0" IsEnabled="{Binding HasGame}" Command="{Binding InstallApiCommand}" Content="{Binding ApiActionText}" />
-                  <Button IsVisible="{Binding CanToggleApi}" Command="{Binding ToggleApiCommand}" Content="{Binding ToggleApiText}" />
-                </WrapPanel>
-              </StackPanel>
-            </Border>
+            <Border Classes="separator" />
 
-            <Border Classes="panel" Padding="18">
-              <StackPanel Spacing="12">
-                <TextBlock Classes="h3" Text="{l:Tr Theme}" />
-                <ListBox Classes="themes" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
-                  <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                  </ListBox.ItemsPanel>
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ThemeOption">
-                      <Border Classes="swatch" Background="{Binding BackgroundPreview}">
-                        <StackPanel Spacing="8">
-                          <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="16" Height="16" Fill="{Binding AccentPreview}" />
-                            <Ellipse Width="16" Height="16" Fill="{Binding AccentPreview}" Opacity="0.5" />
-                            <Ellipse Width="16" Height="16" Fill="{Binding AccentPreview}" Opacity="0.25" />
-                          </StackPanel>
-                          <TextBlock Classes="display" FontWeight="Bold" FontSize="12" Text="{Binding Display}" Foreground="{Binding AccentPreview}" />
-                        </StackPanel>
-                      </Border>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-
-                <TextBlock Classes="h3" Text="{l:Tr Language}" />
-                <ComboBox MinWidth="240" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="vm:OptionItem">
-                      <TextBlock Text="{Binding Display}" />
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-
-                <DockPanel>
-                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Animations}" />
-                  <TextBlock Text="{l:Tr Animations}" VerticalAlignment="Center" />
-                </DockPanel>
-                <DockPanel>
-                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding AutoInstallDependencies}" />
-                  <TextBlock Text="{l:Tr AutoDeps}" VerticalAlignment="Center" />
-                </DockPanel>
-              </StackPanel>
-            </Border>
-
-            <Border Classes="panel" Padding="18">
-              <StackPanel Spacing="10">
-                <TextBlock Classes="h3" Text="{l:Tr CustomModLinks}" />
-                <TextBox Text="{Binding CustomModLinksUrl, UpdateSourceTrigger=LostFocus}" Watermark="https://…/ModLinks.xml" />
-                <TextBlock Classes="h3" Text="{l:Tr CustomApiLinks}" />
-                <TextBox Text="{Binding CustomApiLinksUrl, UpdateSourceTrigger=LostFocus}" Watermark="https://…/ApiLinks.xml" />
-                <Button HorizontalAlignment="Left" Command="{Binding RegisterLinksCommand}" Content="{l:Tr RegisterLinks}" />
-              </StackPanel>
-            </Border>
-
-            <Border Classes="panel" Padding="18">
-              <StackPanel Spacing="8">
-                <TextBlock Classes="h3" Text="{l:Tr About}" />
-                <TextBlock Classes="muted" Text="{l:Tr AboutText}" TextWrapping="Wrap" />
-              </StackPanel>
-            </Border>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{l:Tr About}" />
+              <TextBlock Classes="muted" Text="{l:Tr AboutText}" TextWrapping="Wrap" />
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
 
-        <!-- ========== Status bar ========== -->
-        <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+        <!-- Status bar -->
+        <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
           <Grid RowDefinitions="Auto,Auto">
             <ProgressBar IsVisible="{Binding IsBusy}" Value="{Binding Progress}" IsIndeterminate="{Binding ProgressIndeterminate}" />
-            <DockPanel Grid.Row="1" Margin="16,7">
-              <TextBlock DockPanel.Dock="Right" Classes="muted small" Text="{Binding GameFolderDisplay}" TextTrimming="CharacterEllipsis" MaxWidth="460" />
-              <TextBlock Classes="small" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
-            </DockPanel>
+            <TextBlock Grid.Row="1" Classes="muted small" Margin="16,6" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
           </Grid>
         </Border>
       </Grid>
     </Grid>
 
-    <!-- ===================== First-run setup ===================== -->
-    <Panel IsVisible="{Binding ShowSetup}" Background="#CC000000">
-      <Border Classes="panel" Width="520" Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource PanelAltBrush}">
-        <StackPanel Spacing="16">
-          <TemplatedControl Template="{StaticResource Emblem}" Width="96" Height="96" />
-          <TextBlock Classes="h2" Text="{l:Tr SetupTitle}" HorizontalAlignment="Center" />
-          <Path Classes="ornament" />
-          <TextBlock Classes="muted" Text="{l:Tr SetupText}" TextWrapping="Wrap" TextAlignment="Center" />
-          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-            <Button Classes="primary" Command="{Binding ChooseGameFolderCommand}" Content="{l:Tr ChooseFolder}" />
+    <!-- First run -->
+    <Panel IsVisible="{Binding ShowSetup}" Background="#99000000">
+      <Border Width="440" Padding="24" CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="heading" FontSize="16" Text="{l:Tr SetupTitle}" />
+          <TextBlock Classes="muted" Text="{l:Tr SetupText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Command="{Binding DismissSetupCommand}" Content="{l:Tr Close}" />
             <Button Command="{Binding AutoDetectGameCommand}" Content="{l:Tr AutoDetect}" />
-            <Button Classes="ghost" Command="{Binding DismissSetupCommand}" Content="{l:Tr Close}" />
+            <Button Classes="primary" Command="{Binding ChooseGameFolderCommand}" Content="{l:Tr ChooseFolder}" />
           </StackPanel>
         </StackPanel>
       </Border>
     </Panel>
 
-    <!-- ===================== Modal dialog ===================== -->
-    <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#B3000000">
+    <!-- Dialog -->
+    <Panel IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#99000000">
       <ContentControl Content="{Binding Dialog}" HorizontalAlignment="Center" VerticalAlignment="Center">
         <ContentControl.ContentTemplate>
           <DataTemplate x:DataType="vm:DialogViewModel">
-            <Border Classes="panel" Width="460" Padding="26" Background="{DynamicResource PanelAltBrush}" BorderBrush="{DynamicResource LineStrongBrush}">
-              <StackPanel Spacing="14">
-                <TextBlock Classes="h2" Text="{Binding Title}" />
-                <Path Classes="ornament" />
-                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-                <TextBox IsVisible="{Binding ShowInput}" Text="{Binding Input}" />
-                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Border Width="420" Padding="22" CornerRadius="10"
+                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="heading" FontSize="15" Text="{Binding Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Message}" TextWrapping="Wrap"
+                           IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,10,0,0">
                   <Button IsVisible="{Binding ShowCancel}" Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
-                  <Button Classes="primary" Command="{Binding AcceptCommand}" Content="{Binding ConfirmText}" />
+                  <Button Classes="primary" Classes.danger="{Binding Danger}" Classes.solid="{Binding Danger}"
+                          Command="{Binding AcceptCommand}" Content="{Binding ConfirmText}" />
                 </StackPanel>
               </StackPanel>
             </Border>
