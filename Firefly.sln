@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{34AA6DA9-D124-4E3D-82B9-B613FC1B4E9D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Firefly", "src\Firefly\Firefly.csproj", "{65277B6E-D4D6-4E0F-A12F-40F158C3186B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{8437E9CF-DC0D-4441-A149-C14511D18958}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Firefly.Tests", "tests\Firefly.Tests\Firefly.Tests.csproj", "{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{65277B6E-D4D6-4E0F-A12F-40F158C3186B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65277B6E-D4D6-4E0F-A12F-40F158C3186B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65277B6E-D4D6-4E0F-A12F-40F158C3186B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65277B6E-D4D6-4E0F-A12F-40F158C3186B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{65277B6E-D4D6-4E0F-A12F-40F158C3186B} = {34AA6DA9-D124-4E3D-82B9-B613FC1B4E9D}
+		{A7EB7BF1-AB55-47C4-BE88-80AB32CD09EF} = {8437E9CF-DC0D-4441-A149-C14511D18958}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Simple original 24x24 glyphs -->
+  <StreamGeometry x:Key="IconMods">M3,3H10V10H3Z M14,3H21V10H14Z M3,14H10V21H3Z M14,14H21V21H14Z</StreamGeometry>
+  <StreamGeometry x:Key="IconInstalled">M9,16.2L4.8,12L3.4,13.4L9,19L21,7L19.6,5.6Z</StreamGeometry>
+  <StreamGeometry x:Key="IconUpdate">M12,3L4,11H9V21H15V11H20Z</StreamGeometry>
+  <StreamGeometry x:Key="IconProfiles">M12,2L1,7.5L12,13L23,7.5Z M3.6,11.2L1,12.5L12,18L23,12.5L20.4,11.2L12,15.4Z M3.6,16.2L1,17.5L12,23L23,17.5L20.4,16.2L12,20.4Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSettings">M3,5H12V7H3Z M16,5H21V7H16Z M12,3H16V9H12Z M3,11H6V13H3Z M10,11H21V13H10Z M6,9H10V15H6Z M3,17H14V19H3Z M18,17H21V19H18Z M14,15H18V21H14Z</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M7,4V20L20,12Z</StreamGeometry>
+  <StreamGeometry x:Key="IconFolder">M2,5H10L12,7H22V20H2Z</StreamGeometry>
+  <StreamGeometry x:Key="IconRefresh">M12,4A8,8 0 1,0 20,12H18A6,6 0 1,1 12,6V9.5L17,5L12,0.5Z</StreamGeometry>
+  <StreamGeometry x:Key="IconFile">M6,2H14L20,8V22H6Z M13,3.5V9H18.5Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSearch">M10,2A8,8 0 1,0 15.3,16.7L20.3,21.7L21.7,20.3L16.7,15.3A8,8 0 0,0 10,2Z M10,4A6,6 0 1,1 10,16A6,6 0 1,1 10,4Z</StreamGeometry>
+  <StreamGeometry x:Key="IconLink">M14,3H21V10H19V6.4L10.7,14.7L9.3,13.3L17.6,5H14Z M3,5H11V7H5V19H17V13H19V21H3Z</StreamGeometry>
+  <StreamGeometry x:Key="IconTrash">M9,3H15V5H20V7H4V5H9Z M6,8H18L17,21H7Z</StreamGeometry>
+  <StreamGeometry x:Key="IconDownload">M11,3H13V13.2L16.6,9.6L18,11L12,17L6,11L7.4,9.6L11,13.2Z M4,19H20V21H4Z</StreamGeometry>
+  <StreamGeometry x:Key="IconSoul">M12,2C12,2 5,9 5,14A7,7 0 0,0 19,14C19,9 12,2 12,2Z M12,9C12,9 9,12.5 9,15A3,3 0 0,0 15,15C15,12.5 12,9 12,9Z</StreamGeometry>
+
+  <!-- Original firefly emblem (a beetle with a glowing lantern), 100x100 -->
+  <StreamGeometry x:Key="FireflyBody">M50,22 C63,22 71,34 71,50 C71,70 62,85 50,90 C38,85 29,70 29,50 C29,34 37,22 50,22 Z</StreamGeometry>
+  <StreamGeometry x:Key="FireflyLantern">M36,68 C42,74 58,74 64,68 C62,79 57,86 50,90 C43,86 38,79 36,68 Z</StreamGeometry>
+  <StreamGeometry x:Key="FireflyHead">M40,23 C40,13 60,13 60,23 C56,20 44,20 40,23 Z</StreamGeometry>
+  <StreamGeometry x:Key="FireflyHorn">M50,3 L55,15 L50,12 L45,15 Z</StreamGeometry>
+  <StreamGeometry x:Key="FireflyLines">M50,27 L50,68 M31,40 L17,31 M30,53 L12,53 M33,66 L17,77 M69,40 L83,31 M70,53 L88,53 M67,66 L83,77 M36,32 C44,36 56,36 64,32</StreamGeometry>
+  <StreamGeometry x:Key="Ornament">M0,6 L84,6 M116,6 L200,6 M100,0 L106,6 L100,12 L94,6 Z M88,6 A2,2 0 1,1 88.01,6 M112,6 A2,2 0 1,1 112.01,6</StreamGeometry>
+</ResourceDictionary>

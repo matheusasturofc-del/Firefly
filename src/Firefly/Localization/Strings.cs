@@ -1,0 +1,132 @@
+namespace Firefly.Localization;
+
+internal static class Strings
+{
+    private static Dictionary<string, string> R(string pt, string en) => new() { ["pt"] = pt, ["en"] = en };
+
+    public static readonly Dictionary<string, Dictionary<string, string>> Table = new()
+    {
+        // navigation
+        ["AllMods"] = R("Todos os mods", "All mods"),
+        ["Installed"] = R("Instalados", "Installed"),
+        ["Updates"] = R("Atualizações", "Updates"),
+        ["Profiles"] = R("Perfis", "Profiles"),
+        ["Settings"] = R("Configurações", "Settings"),
+        ["Game"] = R("Jogo", "Game"),
+        ["ComingSoon"] = R("Em breve", "Coming soon"),
+        ["Tagline"] = R("Central de mods do Hallownest", "Hallownest mod hub"),
+
+        // actions
+        ["Install"] = R("Instalar", "Install"),
+        ["Uninstall"] = R("Remover", "Uninstall"),
+        ["Update"] = R("Atualizar", "Update"),
+        ["UpdateAll"] = R("Atualizar tudo", "Update all"),
+        ["Reinstall"] = R("Reinstalar", "Reinstall"),
+        ["Enabled"] = R("Ativado", "Enabled"),
+        ["Disabled"] = R("Desativado", "Disabled"),
+        ["Refresh"] = R("Recarregar lista", "Reload list"),
+        ["LaunchGame"] = R("Jogar", "Play"),
+        ["OpenModsFolder"] = R("Abrir pasta de mods", "Open mods folder"),
+        ["InstallFromFile"] = R("Instalar de arquivo…", "Install from file…"),
+        ["Repository"] = R("Repositório", "Repository"),
+        ["Issues"] = R("Reportar problema", "Report issue"),
+        ["Cancel"] = R("Cancelar", "Cancel"),
+        ["Ok"] = R("OK", "OK"),
+        ["Confirm"] = R("Confirmar", "Confirm"),
+        ["Close"] = R("Fechar", "Close"),
+        ["Enable"] = R("Ativar", "Enable"),
+        ["Disable"] = R("Desativar", "Disable"),
+        ["EnableAll"] = R("Ativar todos", "Enable all"),
+        ["DisableAll"] = R("Desativar todos", "Disable all"),
+
+        // list / details
+        ["SearchPlaceholder"] = R("Buscar mods, autores ou tags…", "Search mods, authors or tags…"),
+        ["AllTags"] = R("Todas", "All"),
+        ["By"] = R("por {0}", "by {0}"),
+        ["Version"] = R("Versão", "Version"),
+        ["InstalledVersion"] = R("Instalada", "Installed"),
+        ["Latest"] = R("Mais recente", "Latest"),
+        ["Dependencies"] = R("Dependências", "Dependencies"),
+        ["Integrations"] = R("Integrações", "Integrations"),
+        ["Authors"] = R("Autores", "Authors"),
+        ["Tags"] = R("Tags", "Tags"),
+        ["None"] = R("Nenhuma", "None"),
+        ["UpdateAvailable"] = R("Atualização", "Update"),
+        ["LocalMod"] = R("Local", "Local"),
+        ["UnknownVersion"] = R("desconhecida", "unknown"),
+        ["SelectModHint"] = R("Selecione um mod para ver os detalhes.", "Select a mod to see its details."),
+        ["NoModsFound"] = R("Nenhum mod encontrado. Tente outra busca.", "No mods found. Try another search."),
+        ["ModsCount"] = R("{0} mods", "{0} mods"),
+        ["SortBy"] = R("Ordenar", "Sort"),
+        ["SortName"] = R("Nome", "Name"),
+        ["SortAuthor"] = R("Autor", "Author"),
+        ["SortInstalled"] = R("Instalados primeiro", "Installed first"),
+
+        // API
+        ["ModdingApi"] = R("Modding API", "Modding API"),
+        ["ApiNotInstalled"] = R("Não instalada", "Not installed"),
+        ["ApiEnabled"] = R("Ativa · v{0}", "Active · v{0}"),
+        ["ApiDisabled"] = R("Desativada (jogo vanilla)", "Disabled (vanilla game)"),
+        ["ApiOutdated"] = R("Nova versão: v{0}", "New version: v{0}"),
+        ["InstallApi"] = R("Instalar API", "Install API"),
+        ["UpdateApi"] = R("Atualizar API", "Update API"),
+        ["ToggleApiOff"] = R("Jogar vanilla", "Play vanilla"),
+        ["ToggleApiOn"] = R("Ativar mods", "Enable mods"),
+        ["ApiRequired"] = R("A Modding API é necessária para os mods funcionarem. Instalar agora?", "The Modding API is required for mods to work. Install it now?"),
+
+        // setup
+        ["SetupTitle"] = R("Onde está o Hollow Knight?", "Where is Hollow Knight?"),
+        ["SetupText"] = R("Não encontramos o jogo automaticamente. Escolha a pasta de instalação (Steam, GOG ou Xbox).", "We couldn't find the game automatically. Choose its install folder (Steam, GOG or Xbox)."),
+        ["AutoDetect"] = R("Detectar automaticamente", "Auto-detect"),
+        ["ChooseFolder"] = R("Escolher pasta…", "Choose folder…"),
+        ["InvalidGameFolder"] = R("Essa pasta não parece ser uma instalação do Hollow Knight.", "That folder doesn't look like a Hollow Knight install."),
+        ["GameNotFound"] = R("Jogo não encontrado.", "Game not found."),
+
+        // settings
+        ["GameFolder"] = R("Pasta do jogo", "Game folder"),
+        ["Language"] = R("Idioma", "Language"),
+        ["Theme"] = R("Tema", "Theme"),
+        ["Animations"] = R("Partículas animadas", "Animated particles"),
+        ["AutoDeps"] = R("Instalar dependências automaticamente", "Install dependencies automatically"),
+        ["CustomModLinks"] = R("URL alternativa do ModLinks (mirror)", "Custom ModLinks URL (mirror)"),
+        ["CustomApiLinks"] = R("URL alternativa do ApiLinks", "Custom ApiLinks URL"),
+        ["RegisterLinks"] = R("Registrar links firefly:// e scarab:// (instalação em 1 clique)", "Register firefly:// and scarab:// links (one-click install)"),
+        ["LinksRegistered"] = R("Links de instalação em 1 clique registrados.", "One-click install links registered."),
+        ["LinksFailed"] = R("Não foi possível registrar os links neste sistema.", "Couldn't register links on this system."),
+        ["Save"] = R("Salvar", "Save"),
+        ["About"] = R("Sobre", "About"),
+        ["AboutText"] = R("Firefly é um gerenciador de mods feito por fãs. Não é afiliado à Team Cherry. A lista de mods vem do ModLinks da comunidade hk-modding.", "Firefly is a fan-made mod manager, not affiliated with Team Cherry. The mod list comes from the hk-modding community ModLinks."),
+
+        // profiles
+        ["ProfilesText"] = R("Salve o conjunto de mods ativados e troque entre eles com um clique.", "Save your set of enabled mods and switch between sets in one click."),
+        ["NewProfile"] = R("Salvar mods ativos como perfil", "Save enabled mods as profile"),
+        ["ProfileName"] = R("Nome do perfil", "Profile name"),
+        ["Apply"] = R("Aplicar", "Apply"),
+        ["Export"] = R("Exportar", "Export"),
+        ["Import"] = R("Importar perfil…", "Import profile…"),
+        ["Delete"] = R("Excluir", "Delete"),
+        ["NoProfiles"] = R("Nenhum perfil ainda.", "No profiles yet."),
+        ["ProfileMods"] = R("{0} mods", "{0} mods"),
+        ["ProfileApplied"] = R("Perfil \"{0}\" aplicado.", "Profile \"{0}\" applied."),
+        ["ProfileSaved"] = R("Perfil \"{0}\" salvo.", "Profile \"{0}\" saved."),
+        ["DeleteProfileQ"] = R("Excluir o perfil \"{0}\"?", "Delete profile \"{0}\"?"),
+
+        // status
+        ["Ready"] = R("Pronto", "Ready"),
+        ["Loading"] = R("Carregando lista de mods…", "Loading mod list…"),
+        ["LoadedCache"] = R("Sem internet: usando a lista salva.", "Offline: using the saved list."),
+        ["LoadFailed"] = R("Falha ao carregar a lista: {0}", "Failed to load the list: {0}"),
+        ["Downloading"] = R("Baixando {0}…", "Downloading {0}…"),
+        ["InstalledMsg"] = R("{0} instalado.", "{0} installed."),
+        ["UninstalledMsg"] = R("{0} removido.", "{0} uninstalled."),
+        ["UpdatedAll"] = R("{0} mods atualizados.", "{0} mods updated."),
+        ["NothingToUpdate"] = R("Tudo em dia!", "Everything is up to date!"),
+        ["ApiInstalledMsg"] = R("Modding API v{0} instalada.", "Modding API v{0} installed."),
+        ["Error"] = R("Erro: {0}", "Error: {0}"),
+        ["HashError"] = R("O arquivo de {0} está corrompido (SHA256 diferente). Tente de novo.", "The {0} download is corrupted (SHA256 mismatch). Try again."),
+        ["MissingDeps"] = R("Dependências não encontradas: {0}", "Dependencies not found: {0}"),
+        ["DependentsWarn"] = R("Estes mods dependem de {0}: {1}. Remover mesmo assim?", "These mods depend on {0}: {1}. Uninstall anyway?"),
+        ["LinkInstall"] = R("Instalar via link: {0}?", "Install from link: {0}?"),
+        ["UnknownMods"] = R("Mods não encontrados no ModLinks: {0}", "Mods not found in ModLinks: {0}"),
+    };
+}
